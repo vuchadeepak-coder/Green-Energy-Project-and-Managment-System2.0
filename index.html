@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GreenCore — Energy Project Management</title>
+
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- =====================================================================
+     LOGIN PAGE
+     Shown first; hides after successful authentication
+===================================================================== -->
+<div id="login-page" class="login-page">
+
+  <!-- Animated background orbs -->
+  <div class="login-bg">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="login-card">
+    <!-- Brand mark -->
+    <div class="login-brand">
+      <span class="brand-icon">🌿</span>
+      <h1 class="brand-name">GreenCore</h1>
+      <p class="brand-sub">Energy Project Management</p>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form" class="login-form" onsubmit="return false;">
+      <div class="field-group">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="username" placeholder="admin" autocomplete="off"/>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="password" placeholder="••••••••"/>
+        </div>
+      </div>
+
+      <p id="login-error" class="login-error hidden">Invalid credentials. Try admin / green123</p>
+
+      <button type="submit" class="btn-login" onclick="handleLogin()">
+        Sign In &rarr;
+      </button>
+
+      <p class="login-hint">Demo: <strong>admin</strong> / <strong>green123</strong></p>
+    </form>
+  </div>
+</div>
+
+
+<!-- =====================================================================
+     DASHBOARD PAGE
+     Hidden until login succeeds
+===================================================================== -->
+<div id="dashboard-page" class="dashboard-page hidden">
+
+  <!-- ── SIDEBAR ─────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+      <span class="brand-icon">🌿</span>
+      <span class="brand-text">GreenCore</span>
+    </div>
+
+    <!-- Sidebar navigation links -->
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-link active" data-section="overview"         onclick="showSection('overview',this)">
+        <span class="nav-icon">📊</span> Dashboard Overview
+      </a>
+      <a href="#" class="nav-link" data-section="home"                   onclick="showSection('home',this)">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a href="#" class="nav-link" data-section="carbon"                 onclick="showSection('carbon',this)">
+        <span class="nav-icon">🌫️</span> Carbon Tracking
+      </a>
+      <a href="#" class="nav-link" data-section="aqi"                    onclick="showSection('aqi',this)">
+        <span class="nav-icon">💨</span> Air Quality Index
+      </a>
+      <a href="#" class="nav-link" data-section="polluted"               onclick="showSection('polluted',this)">
+        <span class="nav-icon">🏙️</span> Top Polluted Cities
+      </a>
+      <a href="#" class="nav-link" data-section="navigation"             onclick="showSection('navigation',this)">
+        <span class="nav-icon">📍</span> Navigation
+      </a>
+      <a href="#" class="nav-link" data-section="windfarm"               onclick="showSection('windfarm',this)">
+        <span class="nav-icon">🌬️</span> Wind Farm Monitoring
+      </a>
+      <a href="#" class="nav-link" data-section="energy"                 onclick="showSection('energy',this)">
+        <span class="nav-icon">⚡</span> Energy Production
+      </a>
+      <a href="#" class="nav-link" data-section="addproject"             onclick="showSection('addproject',this)">
+        <span class="nav-icon">➕</span> Add Project
+      </a>
+      <a href="#" class="nav-link" data-section="history"                onclick="showSection('history',this)">
+        <span class="nav-icon">📈</span> Historical Trends
+      </a>
+      <a href="#" class="nav-link" data-section="ozone"                  onclick="showSection('ozone',this)">
+        <span class="nav-icon">🔵</span> Ozone (O₃) Levels
+      </a>
+      <a href="#" class="nav-link" data-section="gov"                    onclick="showSection('gov',this)">
+        <span class="nav-icon">🏛️</span> Gov. Green Steps
+      </a>
+      <a href="#" class="nav-link" data-section="prevgraph"              onclick="showSection('prevgraph',this)">
+        <span class="nav-icon">📉</span> Previous History Graph
+      </a>
+      <a href="#" class="nav-link" data-section="about"                  onclick="showSection('about',this)">
+        <span class="nav-icon">♻️</span> About Green Energy
+      </a>
+    </nav>
+
+    <button class="btn-logout" onclick="handleLogout()">🚪 Logout</button>
+  </aside>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard Overview</div>
+      <div class="topbar-user">
+        <span class="user-avatar">👤</span>
+        <span id="topbar-username">admin</span>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         SECTIONS — only one visible at a time
+    ============================================================ -->
+
+    <!-- ── 1. OVERVIEW ── -->
+    <section id="section-overview" class="content-section active">
+      <h2 class="section-title">Dashboard Overview</h2>
+
+      <!-- Stat cards -->
+      <div class="cards-grid">
+        <div class="stat-card green">
+          <div class="card-icon">☀️</div>
+          <div class="card-body">
+            <p class="card-label">Solar Output</p>
+            <p class="card-value" id="solar-output">—</p>
+          </div>
+        </div>
+        <div class="stat-card teal">
+          <div class="card-icon">🌬️</div>
+          <div class="card-body">
+            <p class="card-label">Wind Output</p>
+            <p class="card-value" id="wind-output">—</p>
+          </div>
+        </div>
+        <div class="stat-card lime">
+          <div class="card-icon">🌿</div>
+          <div class="card-body">
+            <p class="card-label">Biomass Output</p>
+            <p class="card-value" id="biomass-output">—</p>
+          </div>
+        </div>
+        <div class="stat-card olive">
+          <div class="card-icon">🌫️</div>
+          <div class="card-body">
+            <p class="card-label">CO₂ Saved (tonnes)</p>
+            <p class="card-value" id="co2-saved">—</p>
+          </div>
+        </div>
+        <div class="stat-card sky">
+          <div class="card-icon">💧</div>
+          <div class="card-body">
+            <p class="card-label">Active Projects</p>
+            <p class="card-value" id="active-projects">—</p>
+          </div>
+        </div>
+        <div class="stat-card amber">
+          <div class="card-icon">📍</div>
+          <div class="card-body">
+            <p class="card-label">Cities Covered</p>
+            <p class="card-value" id="cities-covered">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini chart -->
+      <div class="chart-box">
+        <h3>Monthly Energy Production (MWh)</h3>
+        <canvas id="overview-chart" height="100"></canvas>
+      </div>
+
+      <!-- Projects table -->
+      <div class="table-box">
+        <h3>Recent Projects</h3>
+        <table class="data-table" id="projects-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Project</th><th>Type</th><th>Location</th><th>Status</th><th>Output (MW)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── 2. HOME ── -->
+    <section id="section-home" class="content-section">
+      <h2 class="section-title">Home</h2>
+      <div class="hero-banner">
+        <div class="hero-text">
+          <h3>Welcome to GreenCore 🌍</h3>
+          <p>GreenCore is your centralised platform for managing renewable energy projects, tracking carbon emissions, monitoring air quality, and visualising real-time energy data across India and beyond.</p>
+          <p>Use the sidebar to explore each module. Data refreshes dynamically and charts update automatically.</p>
+        </div>
+        <div class="hero-img">🌱</div>
+      </div>
+      <div class="home-facts">
+        <div class="fact-card">🌞 <strong>Solar</strong> — India ranks 5th globally in solar installed capacity.</div>
+        <div class="fact-card">💨 <strong>Wind</strong> — India targets 140 GW of wind power by 2030.</div>
+        <div class="fact-card">🌿 <strong>Biomass</strong> — ~32 GW potential biomass power in India.</div>
+        <div class="fact-card">🏭 <strong>CO₂</strong> — Renewables avoided 450 Mt CO₂ in India in 2023.</div>
+      </div>
+    </section>
+
+    <!-- ── 3. CARBON TRACKING ── -->
+    <section id="section-carbon" class="content-section">
+      <h2 class="section-title">Carbon Tracking</h2>
+      <div class="cards-grid">
+        <div class="stat-card green"><div class="card-icon">🏭</div><div class="card-body"><p class="card-label">Total Emissions (MtCO₂)</p><p class="card-value" id="ct-total">—</p></div></div>
+        <div class="stat-card lime"><div class="card-icon">🌿</div><div class="card-body"><p class="card-label">CO₂ Avoided (MtCO₂)</p><p class="card-value" id="ct-avoided">—</p></div></div>
+        <div class="stat-card teal"><div class="card-icon">📉</div><div class="card-body"><p class="card-label">Reduction %</p><p class="card-value" id="ct-reduction">—</p></div></div>
+      </div>
+      <div class="chart-box">
+        <h3>Annual Carbon Emissions vs Avoidance (MtCO₂)</h3>
+        <canvas id="carbon-chart" height="110"></canvas>
+      </div>
+      <div class="info-box">
+        <h4>What is Carbon Tracking?</h4>
+        <p>Carbon tracking measures the greenhouse gases produced and avoided by energy activities. GreenCore logs emissions per project, computes cumulative savings, and benchmarks against national targets under India's NDC commitments (45% emission intensity reduction by 2030).</p>
+      </div>
+    </section>
+
+    <!-- ── 4. AQI ── -->
+    <section id="section-aqi" class="content-section">
+      <h2 class="section-title">Air Quality Index (AQI)</h2>
+
+      <!-- City search -->
+      <div class="search-row">
+        <input type="text" id="aqi-city-input" placeholder="Search city (e.g. Delhi, Mumbai)…" class="search-input"/>
+        <button class="btn-search" onclick="fetchAQI()">🔍 Search</button>
+      </div>
+      <p class="api-note">🔑 Uses OpenWeatherMap API — enter your API key in <code>script.js</code> (<code>OWM_API_KEY</code>).</p>
+
+      <div id="aqi-result" class="aqi-result hidden">
+        <div class="aqi-badge" id="aqi-badge"></div>
+        <div class="aqi-details" id="aqi-details"></div>
+      </div>
+
+      <!-- Static AQI scale reference -->
+      <div class="aqi-scale">
+        <h4>AQI Scale Reference</h4>
+        <div class="scale-row"><span class="scale-dot" style="background:#00e400"></span><span>0–50 — Good</span></div>
+        <div class="scale-row"><span class="scale-dot" style="background:#ffff00"></span><span>51–100 — Moderate</span></div>
+        <div class="scale-row"><span class="scale-dot" style="background:#ff7e00"></span><span>101–150 — Unhealthy for Sensitive Groups</span></div>
+        <div class="scale-row"><span class="scale-dot" style="background:#ff0000"></span><span>151–200 — Unhealthy</span></div>
+        <div class="scale-row"><span class="scale-dot" style="background:#8f3f97"></span><span>201–300 — Very Unhealthy</span></div>
+        <div class="scale-row"><span class="scale-dot" style="background:#7e0023"></span><span>301+ — Hazardous</span></div>
+      </div>
+    </section>
+
+    <!-- ── 5. TOP POLLUTED CITIES ── -->
+    <section id="section-polluted" class="content-section">
+      <h2 class="section-title">Top Polluted Cities in India</h2>
+      <p class="section-desc">Based on average PM2.5 levels (2023 data). Darker bars = worse air quality.</p>
+      <div class="chart-box">
+        <canvas id="polluted-chart" height="120"></canvas>
+      </div>
+      <div class="table-box">
+        <table class="data-table" id="polluted-table">
+          <thead><tr><th>Rank</th><th>City</th><th>State</th><th>Avg PM2.5 (µg/m³)</th><th>AQI Category</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── 6. NAVIGATION (Geolocation) ── -->
+    <section id="section-navigation" class="content-section">
+      <h2 class="section-title">Navigation — Your Location</h2>
+      <p class="section-desc">Uses the browser Geolocation API to pin your current position.</p>
+      <button class="btn-primary" onclick="getLocation()">📍 Get My Location</button>
+      <div id="location-result" class="location-result hidden">
+        <div class="location-card">
+          <p>📍 <strong>Latitude:</strong> <span id="loc-lat">—</span></p>
+          <p>📍 <strong>Longitude:</strong> <span id="loc-lng">—</span></p>
+          <p>🏙️ <strong>Approx. City:</strong> <span id="loc-city">Fetching…</span></p>
+        </div>
+        <!-- Embedded OpenStreetMap iframe — no API key needed -->
+        <iframe id="map-frame" src="" width="100%" height="380" style="border:0;border-radius:12px;margin-top:16px;" allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <!-- ── 7. WIND FARM MONITORING ── -->
+    <section id="section-windfarm" class="content-section">
+      <h2 class="section-title">Wind Farm Monitoring</h2>
+      <div class="cards-grid">
+        <div class="stat-card teal"><div class="card-icon">🌬️</div><div class="card-body"><p class="card-label">Active Turbines</p><p class="card-value" id="wf-turbines">—</p></div></div>
+        <div class="stat-card green"><div class="card-icon">⚡</div><div class="card-body"><p class="card-label">Total Output (MW)</p><p class="card-value" id="wf-output">—</p></div></div>
+        <div class="stat-card lime"><div class="card-icon">💨</div><div class="card-body"><p class="card-label">Avg Wind Speed</p><p class="card-value" id="wf-speed">—</p></div></div>
+        <div class="stat-card sky"><div class="card-icon">🔧</div><div class="card-body"><p class="card-label">Maintenance Due</p><p class="card-value" id="wf-maint">—</p></div></div>
+      </div>
+      <div class="chart-box">
+        <h3>Hourly Wind Output Today (MW)</h3>
+        <canvas id="wind-chart" height="110"></canvas>
+      </div>
+      <div class="table-box">
+        <h3>Wind Farm Sites</h3>
+        <table class="data-table" id="windfarm-table">
+          <thead><tr><th>Farm</th><th>State</th><th>Turbines</th><th>Capacity (MW)</th><th>Output (MW)</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── 8. ENERGY PRODUCTION ── -->
+    <section id="section-energy" class="content-section">
+      <h2 class="section-title">Energy Production</h2>
+      <div class="cards-grid">
+        <div class="stat-card green"><div class="card-icon">☀️</div><div class="card-body"><p class="card-label">Solar (GWh/yr)</p><p class="card-value" id="ep-solar">—</p></div></div>
+        <div class="stat-card teal"><div class="card-icon">🌬️</div><div class="card-body"><p class="card-label">Wind (GWh/yr)</p><p class="card-value" id="ep-wind">—</p></div></div>
+        <div class="stat-card lime"><div class="card-icon">🌿</div><div class="card-body"><p class="card-label">Biomass (GWh/yr)</p><p class="card-value" id="ep-biomass">—</p></div></div>
+      </div>
+      <div class="chart-box">
+        <h3>Energy Mix — Donut Chart</h3>
+        <canvas id="energy-donut" height="200" style="max-width:400px;margin:auto;display:block;"></canvas>
+      </div>
+      <div class="table-box">
+        <h3>Energy Sources Breakdown</h3>
+        <table class="data-table">
+          <thead><tr><th>Source</th><th>Installed Capacity (GW)</th><th>Annual Gen (GWh)</th><th>% of Total</th></tr></thead>
+          <tbody id="energy-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── 9. ADD PROJECT ── -->
+    <section id="section-addproject" class="content-section">
+      <h2 class="section-title">Add New Project</h2>
+      <form class="project-form" id="add-project-form" onsubmit="return false;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Project Name</label>
+            <input type="text" id="proj-name" placeholder="e.g. Rajasthan Solar Park"/>
+          </div>
+          <div class="form-group">
+            <label>Energy Type</label>
+            <select id="proj-type">
+              <option value="">Select Type</option>
+              <option>Solar</option>
+              <option>Wind</option>
+              <option>Biomass</option>
+              <option>Hybrid</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location / City</label>
+            <input type="text" id="proj-location" placeholder="e.g. Jaisalmer, Rajasthan"/>
+          </div>
+          <div class="form-group">
+            <label>Capacity (MW)</label>
+            <input type="number" id="proj-capacity" placeholder="e.g. 500"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="proj-date"/>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="proj-status">
+              <option>Planning</option>
+              <option>Active</option>
+              <option>On Hold</option>
+              <option>Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="proj-desc" rows="3" placeholder="Brief project description…"></textarea>
+        </div>
+        <button type="submit" class="btn-primary" onclick="addProject()">➕ Add Project</button>
+      </form>
+
+      <!-- Added projects list -->
+      <div class="table-box" style="margin-top:32px;">
+        <h3>Added Projects</h3>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Name</th><th>Type</th><th>Location</th><th>Capacity</th><th>Status</th></tr></thead>
+          <tbody id="added-projects-body"></tbody>
+        </table>
+        <p id="no-added-msg" class="empty-msg">No projects added yet.</p>
+      </div>
+    </section>
+
+    <!-- ── 10. HISTORICAL TRENDS ── -->
+    <section id="section-history" class="content-section">
+      <h2 class="section-title">Historical Trends</h2>
+      <div class="chart-box">
+        <h3>India Renewable Energy Capacity (GW) — 2015–2024</h3>
+        <canvas id="history-chart" height="110"></canvas>
+      </div>
+      <div class="chart-box" style="margin-top:24px;">
+        <h3>CO₂ Emissions Trend (Billion Tonnes) — 2015–2024</h3>
+        <canvas id="co2-trend-chart" height="110"></canvas>
+      </div>
+    </section>
+
+    <!-- ── 11. OZONE (O3) ── -->
+    <section id="section-ozone" class="content-section">
+      <h2 class="section-title">Ozone (O₃) Levels</h2>
+
+      <div class="search-row">
+        <input type="text" id="ozone-city-input" placeholder="Search city for O₃ data…" class="search-input"/>
+        <button class="btn-search" onclick="fetchOzone()">🔍 Search</button>
+      </div>
+      <p class="api-note">🔑 Uses OpenWeatherMap Air Pollution API — set <code>OWM_API_KEY</code> in <code>script.js</code>.</p>
+
+      <div id="ozone-result" class="aqi-result hidden">
+        <div class="aqi-badge" id="ozone-badge"></div>
+        <div class="aqi-details" id="ozone-details"></div>
+      </div>
+
+      <div class="info-box" style="margin-top:24px;">
+        <h4>About Ozone (O₃)</h4>
+        <p>Ground-level ozone is formed by reactions between NOx and VOCs under sunlight. Unlike stratospheric ozone (which protects us), ground-level ozone is a harmful air pollutant that irritates lungs and damages vegetation. WHO guideline: &lt;100 µg/m³ (8-hr mean).</p>
+      </div>
+
+      <div class="chart-box" style="margin-top:24px;">
+        <h3>Typical Daily O₃ Variation (µg/m³) — Simulated</h3>
+        <canvas id="ozone-chart" height="110"></canvas>
+      </div>
+    </section>
+
+    <!-- ── 12. GOVERNMENT STEPS ── -->
+    <section id="section-gov" class="content-section">
+      <h2 class="section-title">Government Steps for Green Energy</h2>
+      <p class="section-desc">Key Indian government initiatives driving the renewable energy transition.</p>
+
+      <div class="gov-grid" id="gov-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ── 13. PREVIOUS HISTORY GRAPH ── -->
+    <section id="section-prevgraph" class="content-section">
+      <h2 class="section-title">Previous History Graph</h2>
+
+      <!-- Controls -->
+      <div class="graph-controls">
+        <label>Chart Type:
+          <select id="graph-type-select" onchange="renderPrevGraph()">
+            <option value="bar">Bar</option>
+            <option value="line">Line</option>
+            <option value="radar">Radar</option>
+          </select>
+        </label>
+        <label>Dataset:
+          <select id="graph-dataset-select" onchange="renderPrevGraph()">
+            <option value="solar">Solar Capacity</option>
+            <option value="wind">Wind Capacity</option>
+            <option value="co2">CO₂ Emissions</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="chart-box">
+        <canvas id="prev-history-chart" height="130"></canvas>
+      </div>
+    </section>
+
+    <!-- ── 14. ABOUT ── -->
+    <section id="section-about" class="content-section">
+      <h2 class="section-title">About Green Energy</h2>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-icon">☀️</div>
+          <h4>Solar Energy</h4>
+          <p>Solar energy harnesses photons from sunlight via photovoltaic cells or concentrated solar power to generate electricity with zero emissions during operation.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🌬️</div>
+          <h4>Wind Energy</h4>
+          <p>Wind turbines convert kinetic energy of moving air into electrical energy. Offshore and onshore wind farms collectively form one of the fastest-growing renewable sectors.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🌿</div>
+          <h4>Biomass Energy</h4>
+          <p>Biomass energy is derived from organic materials — agricultural waste, wood pellets, and biogas — through combustion, gasification, or anaerobic digestion.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">💧</div>
+          <h4>Hydropower</h4>
+          <p>Hydropower uses the gravitational force of flowing water through turbines. It provides dispatchable power and over 16% of global electricity generation.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🌍</div>
+          <h4>Why Green Energy?</h4>
+          <p>Transitioning to green energy reduces CO₂ emissions, improves air quality, creates jobs, and ensures long-term energy security independent of fossil fuel price volatility.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🎯</div>
+          <h4>India's 2030 Goal</h4>
+          <p>India aims for 500 GW of non-fossil fuel capacity by 2030, covering ~50% of energy needs from renewables, aligned with the Paris Agreement targets.</p>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end .main-content -->
+</div><!-- end #dashboard-page -->
+
+<!-- Script -->
+<script src="script.js"></script>
+</body>
+</html>
